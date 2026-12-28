@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Zicoo X NUKE</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #0f0e17 0%, #1a1829 100%);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ── HEADER ── */
+        .header {
+            background: rgba(15,14,23,0.97);
+            border-bottom: 3px solid #ff3333;
+            padding: 14px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky; top: 0; z-index: 200;
+        }
+        .logo-section { display: flex; align-items: center; gap: 12px; }
+        .bot-avatar {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: #222; border: 2px solid #ff3333;
+            background-size: cover; background-position: center;
+        }
+        .logo { font-size: 18px; font-weight: bold; letter-spacing: 3px; }
+        .status-row { display: flex; gap: 12px; align-items: center; }
+        .status {
+            padding: 6px 14px; border-radius: 4px; font-size: 11px;
+            font-weight: bold; text-transform: uppercase; letter-spacing: 1px;
+            background: rgba(255,51,51,0.15); border: 1px solid #ff3333; color: #ff3333;
+        }
+        .status.online { background: rgba(51,255,100,0.15); border-color: #33ff64; color: #33ff64; }
+
+        /* ── TABS ── */
+        .tab-nav {
+            display: flex;
+            background: rgba(10,10,20,0.95);
+            border-bottom: 2px solid #2a2a3a;
+            padding: 0 32px;
+            position: sticky; top: 69px; z-index: 190;
+        }
+        .tab-btn {
+            padding: 11px 22px; cursor: pointer; font-size: 11px;
+            font-weight: bold; letter-spacing: 2px; text-transform: uppercase;
+            color: #555; border: none; background: transparent;
+            border-bottom: 3px solid transparent; transition: all 0.2s;
+        }
+        .tab-btn:hover { color: #999; }
+        .tab-btn.active { color: #ff3333; border-bottom-color: #ff3333; }
+
+        /* ── PANELS ── */
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        .container {
+            max-width: 1360px; margin: 0 auto;
+            padding: 32px 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 24px;
+        }
+
+        .panel {
+            background: rgba(28,26,42,0.85);
+            border: 2px solid #2a2a3a; border-radius: 8px; padding: 18px;
+        }
+        .panel-title {
+            font-size: 13px; font-weight: bold; margin-bottom: 14px;
+            text-transform: uppercase; letter-spacing: 2px; color: #ff3333;
+            border-bottom: 1px solid #2a2a3a; padding-bottom: 8px;
+        }
+
+        /* ── INPUTS ── */
+        .input-group { margin-bottom: 11px; }
+        .label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #777; margin-bottom: 4px; display: block; }
+        .input-row { display: flex; gap: 7px; }
+        .input {
+            flex: 1; background: rgba(0,0,0,0.5); border: 1px solid #3a3a4a;
+            color: #fff; padding: 8px 10px; border-radius: 4px; font-size: 12px;
+        }
+        .input:focus { outline: none; border-color: #ff3333; box-shadow: 0 0 6px rgba(255,51,51,0.25); }
+        .textarea {
+            width: 100%; background: rgba(0,0,0,0.5); border: 1px solid #3a3a4a;
+            color: #fff; padding: 8px 10px; border-radius: 4px; font-size: 12px;
+            resize: vertical; min-height: 40px; font-family: monospace;
+        }
+        .textarea:focus { outline: none; border-color: #ff3333; }
+
+        /* ── BUTTONS ── */
+        .btn {
+            background: #cc2222; border: none; color: white;
+            padding: 8px 14px; border-radius: 4px; cursor: pointer;
+            font-size: 11px; font-weight: bold; text-transform: uppercase;
+            transition: all 0.2s; white-space: nowrap; letter-spacing: 1px;
+        }
+        .btn:hover:not(:disabled) { background: #ff3333; box-shadow: 0 0 10px rgba(255,51,51,0.4); }
+        .btn:disabled { background: #444; cursor: not-allowed; opacity: 0.5; }
+        .btn-green { background: #1a6e35; }
+        .btn-green:hover:not(:disabled) { background: #22a84e !important; box-shadow: 0 0 10px rgba(34,168,78,0.4) !important; }
+        .btn-orange { background: #8c4a00; }
+        .btn-orange:hover:not(:disabled) { background: #c86a00 !important; }
+
+        /* ── COMMAND GRID ── */
+        .commands { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
+        .cmd {
+            background: rgba(0,0,0,0.3); border: 1px solid #3a3a4a; color: #ccc;
+            padding: 11px; border-radius: 4px; cursor: pointer; font-size: 10px;
+            font-weight: bold; text-transform: uppercase; transition: all 0.2s; text-align: center;
+            letter-spacing: 1px;
+        }
+        .cmd:hover:not(:disabled) { background: rgba(255,51,51,0.18); border-color: #ff3333; color: #fff; transform: translateY(-1px); }
+        .cmd:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        /* ── STOP ALL ── */
+        .stop-btn {
+            width: 100%; margin-top: 10px; padding: 11px;
+            background: rgba(255,140,0,0.15); border: 2px solid #ff8c00;
+            color: #ff8c00; font-size: 12px; font-weight: 900;
+            letter-spacing: 3px; text-transform: uppercase; border-radius: 5px;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .stop-btn:hover:not(:disabled) { background: rgba(255,140,0,0.3); box-shadow: 0 0 16px rgba(255,140,0,0.4); }
+        .stop-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        /* ── FUCK IT ── */
+        .fuckit-btn {
+            width: 100%; margin-top: 10px; padding: 15px;
+            background: linear-gradient(135deg, #cc0000, #770000);
+            border: 2px solid #ff0000; color: #fff; font-size: 15px;
+            font-weight: 900; letter-spacing: 4px; text-transform: uppercase;
+            border-radius: 6px; cursor: pointer; transition: all 0.2s;
+            box-shadow: 0 0 18px rgba(255,0,0,0.35);
+        }
+        .fuckit-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #ff2222, #cc0000);
+            box-shadow: 0 0 36px rgba(255,0,0,0.75); transform: translateY(-2px);
+        }
+        .fuckit-btn:disabled { background: #2a2a2a; border-color: #444; color: #555; box-shadow: none; cursor: not-allowed; }
+
+        /* ── CUSTOM CONFIRM MODAL ── */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.75); z-index: 999;
+            align-items: center; justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: #1a1829; border: 2px solid #ff3333;
+            border-radius: 10px; padding: 28px 32px; max-width: 440px; width: 90%;
+            box-shadow: 0 0 60px rgba(255,0,0,0.4);
+            animation: modalIn 0.2s ease;
+        }
+        @keyframes modalIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to   { transform: scale(1);   opacity: 1; }
+        }
+        .modal-icon { font-size: 36px; text-align: center; margin-bottom: 12px; }
+        .modal-title { font-size: 16px; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; color: #ff3333; text-align: center; margin-bottom: 8px; }
+        .modal-body { font-size: 12px; color: #aaa; text-align: center; margin-bottom: 20px; line-height: 1.6; }
+        .modal-srv { background: rgba(255,0,0,0.08); border: 1px solid #ff333355; border-radius: 5px; padding: 10px 14px; margin-bottom: 20px; }
+        .modal-srv-label { font-size: 10px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .modal-srv-input {
+            width: 100%; background: rgba(0,0,0,0.5); border: 1px solid #553333;
+            color: #ff9999; padding: 8px 10px; border-radius: 4px; font-size: 13px;
+            font-weight: bold; text-align: center;
+        }
+        .modal-srv-input:focus { outline: none; border-color: #ff3333; }
+        .modal-actions { display: flex; gap: 12px; }
+        .modal-cancel {
+            flex: 1; padding: 12px; background: rgba(255,255,255,0.05);
+            border: 1px solid #444; color: #aaa; font-size: 13px; font-weight: bold;
+            border-radius: 5px; cursor: pointer; transition: all 0.2s; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .modal-cancel:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        .modal-confirm {
+            flex: 2; padding: 12px;
+            background: linear-gradient(135deg, #cc0000, #880000);
+            border: 2px solid #ff3333; color: #fff; font-size: 13px; font-weight: 900;
+            border-radius: 5px; cursor: pointer; transition: all 0.2s;
+            text-transform: uppercase; letter-spacing: 2px;
+            box-shadow: 0 0 16px rgba(255,0,0,0.4);
+        }
+        .modal-confirm:hover { background: linear-gradient(135deg, #ff3333, #cc0000); box-shadow: 0 0 28px rgba(255,0,0,0.7); }
+
+        /* ── STATS ── */
+        .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+        .stat { background: rgba(0,0,0,0.3); border: 1px solid #2a2a3a; padding: 10px; border-radius: 4px; text-align: center; }
+        .stat-label { font-size: 9px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .stat-value { font-size: 20px; font-weight: bold; color: #33ff64; }
+
+        .bypass-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 8px 0; }
+        .bypass-btn {
+            background: rgba(0,0,0,0.3); border: 1px solid #3a3a4a; color: #ff4444;
+            padding: 9px; border-radius: 4px; cursor: pointer; font-size: 10px;
+            font-weight: bold; text-transform: uppercase; transition: all 0.2s; letter-spacing: 1px;
+        }
+        .bypass-btn.active { background: rgba(51,255,100,0.12); border-color: #33ff64; color: #33ff64; }
+
+        .error-box {
+            background: rgba(255,51,51,0.08); border: 1px solid #ff3333; color: #ff9999;
+            padding: 8px; border-radius: 4px; font-size: 10px; margin-top: 8px;
+            max-height: 55px; overflow-y: auto;
+        }
+
+        /* ── CONSOLE ── */
+        .console-wrap { max-width: 1360px; margin: 0 auto; padding: 28px 20px; }
+        .console-toolbar { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .console-title { font-size: 13px; font-weight: bold; letter-spacing: 2px; color: #ff3333; text-transform: uppercase; flex: 1; }
+        .console-box {
+            background: #07070f; border: 2px solid #1e1e2e;
+            border-radius: 8px; padding: 14px; height: 500px; overflow-y: auto;
+            font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.65;
+        }
+        .console-box::-webkit-scrollbar { width: 5px; }
+        .console-box::-webkit-scrollbar-thumb { background: #ff3333; border-radius: 3px; }
+        .console-line { padding: 1px 0; border-bottom: 1px solid rgba(255,255,255,0.025); }
+        .console-line.ok   { color: #33ff64; }
+        .console-line.err  { color: #ff4444; }
+        .console-line.info { color: #888; }
+        .console-line.warn { color: #ffc107; }
+
+        /* ── INFO TAB ── */
+        .info-wrap { max-width: 1360px; margin: 0 auto; padding: 28px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .info-box { background: rgba(28,26,42,0.85); border: 2px solid #2a2a3a; border-radius: 8px; padding: 18px; }
+        .info-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid #2a2a3a; padding-bottom: 8px; }
+        .member-list { max-height: 360px; overflow-y: auto; }
+        .member-list::-webkit-scrollbar { width: 4px; }
+        .member-list::-webkit-scrollbar-thumb { background: #ff3333; }
+        .member-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 12px; }
+        .tag { font-size: 9px; padding: 2px 5px; border-radius: 3px; font-weight: bold; text-transform: uppercase; }
+        .tag-owner { background: rgba(255,215,0,0.15); color: #ffd700; border: 1px solid #ffd700; }
+        .tag-admin { background: rgba(255,51,51,0.15); color: #ff5555; border: 1px solid #ff5555; }
+        .tag-bot   { background: rgba(100,100,255,0.15); color: #aaaaff; border: 1px solid #aaaaff; }
+        .ch-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 12px; }
+        .ch-type { font-size: 10px; color: #666; min-width: 48px; }
+        .invite-box { background: rgba(0,0,0,0.4); border: 1px solid #3a3a4a; border-radius: 4px; padding: 10px 12px; font-family: monospace; font-size: 13px; color: #33ff64; word-break: break-all; margin-top: 10px; }
+        .srv-name-big { font-size: 20px; font-weight: bold; margin-bottom: 4px; }
+        .srv-id { font-size: 10px; color: #555; margin-bottom: 10px; }
+        .info-row { display: flex; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+        .info-key { color: #666; min-width: 90px; }
+        .info-val { color: #fff; font-weight: bold; }
+
+        @media (max-width: 1100px) { .container { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 700px)  { .container { grid-template-columns: 1fr; } .info-wrap { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<div class="header">
+    <div class="logo-section">
+        <div class="bot-avatar" id="bot-avatar"></div>
+        <div class="logo">⚡ ZICOO X NUKE</div>
+    </div>
+    <div class="status-row">
+        <div class="status" id="bot-status">OFFLINE</div>
+        <div class="status" id="guild-status">NO GUILD</div>
+    </div>
+</div>
+
+<!-- ══════════════ TABS ══════════════ -->
+<div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('dashboard',this)">Dashboard</button>
+    <button class="tab-btn" onclick="switchTab('console',this)">Console</button>
+    <button class="tab-btn" onclick="switchTab('info',this)">Server Info</button>
+</div>
+
+<!-- ══════════════ CUSTOM CONFIRM MODAL ══════════════ -->
+<div class="modal-overlay" id="fuckit-modal">
+    <div class="modal">
+        <div class="modal-icon">💀</div>
+        <div class="modal-title">FUCK IT</div>
+        <div class="modal-body">
+            This will rename the server, ban all members,<br>
+            delete all channels, create new ones and spam them.<br>
+            <strong style="color:#ff5555;">This cannot be undone.</strong>
+        </div>
+        <div class="modal-srv">
+            <div class="modal-srv-label">Server name after nuke</div>
+            <input type="text" id="modal-srv-name" class="modal-srv-input" value="[DESTROYED] BY ZICOO">
+        </div>
+        <div class="modal-actions">
+            <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+            <button class="modal-confirm" onclick="confirmFuckIt()">💀 NUKE NOW</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════ DASHBOARD TAB ══════════════ -->
+<div class="tab-panel active" id="tab-dashboard">
+<div class="container">
+
+    <!-- PANEL 1: CONNECTION -->
+    <div class="panel">
+        <div class="panel-title">Bot Setup</div>
+
+        <div class="input-group">
+            <label class="label">Bot Token</label>
+            <div class="input-row">
+                <input type="password" id="token" class="input" placeholder="Paste token...">
+                <button class="btn btn-green" onclick="setToken()">Connect</button>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label class="label">Guild ID</label>
+            <div class="input-row">
+                <input type="text" id="guild" class="input" placeholder="Paste guild ID...">
+                <button class="btn" onclick="setGuild()">Set</button>
+            </div>
+        </div>
+
+        <div class="panel-title" style="margin-top:16px;">Bypass</div>
+        <div class="bypass-grid">
+            <button class="bypass-btn active" id="btn-bypass-zicoo" onclick="toggleBypass('zicoo')">Zicoo Role</button>
+            <button class="bypass-btn active" id="btn-bypass-security" onclick="toggleBypass('security')">Security Bots</button>
+        </div>
+
+        <div id="error-log" class="error-box" style="display:none;"></div>
+    </div>
+
+    <!-- PANEL 2: COMMANDS -->
+    <div class="panel">
+        <div class="panel-title">Nuke Commands</div>
+
+        <div class="commands">
+            <button class="cmd" id="btn-ban"          onclick="run('ban_all')"      disabled>Ban All</button>
+            <button class="cmd" id="btn-kick"         onclick="run('kick_all')"     disabled>Kick All</button>
+            <button class="cmd" id="btn-delch"        onclick="run('delete_ch')"    disabled>Delete CH</button>
+            <button class="cmd" id="btn-crch"         onclick="run('create_ch')"    disabled>Create CH</button>
+            <button class="cmd" id="btn-rename-srv"   onclick="run('rename_srv')"   disabled>Rename SRV</button>
+            <button class="cmd" id="btn-spam"         onclick="run('spam')"         disabled>SPAM</button>
+            <button class="cmd" id="btn-rename-roles" onclick="run('rename_roles')" disabled>Rename Roles</button>
+            <button class="cmd" id="btn-nuke"         onclick="run('complete_nuke')"disabled>🔥 NUKE ALL</button>
+        </div>
+
+        <button class="stop-btn" id="btn-stop" onclick="stopAll()" disabled>⛔ STOP ALL</button>
+        <button class="fuckit-btn" id="btn-fuckit" onclick="openFuckIt()" disabled>💀 FUCK IT 💀</button>
+
+        <div class="panel-title" style="margin-top:16px;">Stats</div>
+        <div class="stats">
+            <div class="stat"><div class="stat-label">Messages Sent</div><div class="stat-value" id="msgs">0</div></div>
+            <div class="stat"><div class="stat-label">Members Banned</div><div class="stat-value" id="members">0</div></div>
+            <div class="stat"><div class="stat-label">Channels Del</div><div class="stat-value" id="channels">0</div></div>
+            <div class="stat"><div class="stat-label">Roles Stripped</div><div class="stat-value" id="roles">0</div></div>
+        </div>
+    </div>
+
+    <!-- PANEL 3: CONFIG -->
+    <div class="panel">
+        <div class="panel-title">Customization</div>
+
+        <div class="input-group">
+            <label class="label">Channel Name Prefix</label>
+            <input type="text" id="ch-name" class="input" value="nuked">
+        </div>
+        <div class="input-group">
+            <label class="label">Channels to Create</label>
+            <input type="number" id="ch-count" class="input" value="50" min="1" max="500">
+        </div>
+        <div class="input-group">
+            <label class="label">Server Name (on rename)</label>
+            <input type="text" id="srv-name" class="input" value="[DESTROYED] BY ZICOO">
+        </div>
+        <div class="input-group">
+            <label class="label">Role Name (on rename)</label>
+            <input type="text" id="role-name" class="input" value="Zicoo">
+        </div>
+
+        <div class="panel-title" style="margin-top:16px;">Spam Settings</div>
+        <div class="input-group">
+            <label class="label">Spam per Channel</label>
+            <input type="number" id="spam-count" class="input" value="200" min="1" max="10000">
+        </div>
+        <div class="input-group">
+            <label class="label">Spam Message</label>
+            <textarea id="spam-msg" class="textarea">NUKED BY ZICOO X NUKE</textarea>
+        </div>
+        <div class="input-group">
+            <label class="label">Invite Link</label>
+            <input type="text" id="invite" class="input" placeholder="https://discord.gg/...">
+        </div>
+        <div class="input-group">
+            <label class="label">Join Message</label>
+            <textarea id="join-msg" class="textarea" style="min-height:36px;">Join our server!</textarea>
+        </div>
+
+        <button class="btn" onclick="saveConfig()" style="width:100%;margin-top:4px;">Save All Settings</button>
+    </div>
+
+</div>
+</div>
+
+<!-- ══════════════ CONSOLE TAB ══════════════ -->
+<div class="tab-panel" id="tab-console">
+<div class="console-wrap">
+    <div class="console-toolbar">
+        <span class="console-title">⚡ Live Console</span>
+        <button class="btn" onclick="clearConsole()">Clear</button>
+        <button class="btn btn-green" id="autoscroll-btn" onclick="toggleAutoscroll()">Auto-scroll ON</button>
+    </div>
+    <div class="console-box" id="console-box">
+        <div class="console-line info">— Console ready. Actions appear here in real-time. —</div>
+    </div>
+</div>
+</div>
+
+<!-- ══════════════ SERVER INFO TAB ══════════════ -->
+<div class="tab-panel" id="tab-info">
+<div class="info-wrap">
+
+    <div>
+        <div class="info-box" id="server-overview">
+            <div class="info-header">
+                <div class="panel-title" style="margin:0;border:0;padding:0;">Server Overview</div>
+                <button class="btn" onclick="loadInfo()">Refresh</button>
+            </div>
+            <div id="srv-overview-body" style="color:#555;font-size:12px;">Load info to see details.</div>
+        </div>
+
+        <div class="info-box" style="margin-top:20px;">
+            <div class="info-header">
+                <div class="panel-title" style="margin:0;border:0;padding:0;">Create Invite</div>
+            </div>
+            <div class="input-group">
+                <label class="label">Channel ID (blank = auto)</label>
+                <input type="text" id="inv-channel-id" class="input" placeholder="Channel ID...">
+            </div>
+            <div class="input-group">
+                <label class="label">Max Age (seconds, 0 = never)</label>
+                <input type="number" id="inv-max-age" class="input" value="86400">
+            </div>
+            <div class="input-group">
+                <label class="label">Max Uses (0 = unlimited)</label>
+                <input type="number" id="inv-max-uses" class="input" value="0">
+            </div>
+            <button class="btn" onclick="createInvite()" style="width:100%;" id="btn-create-invite" disabled>Generate Invite</button>
+            <div id="invite-result" style="display:none;" class="invite-box"></div>
+        </div>
+    </div>
+
+    <div>
+        <div class="info-box">
+            <div class="info-header">
+                <div class="panel-title" style="margin:0;border:0;padding:0;">Members</div>
+                <input type="text" id="member-search" class="input" style="max-width:150px;" placeholder="Search..." oninput="filterMembers()">
+            </div>
+            <div class="member-list" id="member-list"><div style="color:#555;font-size:12px;">Load info to see members.</div></div>
+        </div>
+
+        <div class="info-box" style="margin-top:20px;">
+            <div class="info-header">
+                <div class="panel-title" style="margin:0;border:0;padding:0;">Channels</div>
+            </div>
+            <div class="member-list" id="channel-list"><div style="color:#555;font-size:12px;">Load info to see channels.</div></div>
+        </div>
+    </div>
+
+</div>
+</div>
+
+<!-- ══════════════ SCRIPT ══════════════ -->
+<script>
+    let state       = {};
+    let autoscroll  = true;
+    let lastConLen  = 0;
+    let allMembers  = [];
+    let ownerIdG    = '';
+    let currentTab  = 'dashboard';
+    let bypassState = { zicoo: true, security: true };
+
+    // ── Tab ──
+    function switchTab(tab, btn) {
+        currentTab = tab;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + tab).classList.add('active');
+        btn.classList.add('active');
+        if (tab === 'info') loadInfo();
+    }
+
+    // ── Token ──
+    async function setToken() {
+        const token = document.getElementById('token').value.trim().replace(/`/g, '');
+        if (!token || token.length < 20) { alert('Invalid token'); return; }
+        document.getElementById('bot-status').textContent = 'CONNECTING...';
+        try {
+            await fetch('/api/state', {
+                method: 'POST', headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ bot_token: token })
+            });
+            let tries = 0;
+            while (tries++ < 60) {
+                await sleep(300);
+                await poll();
+                if (state.bot_online) {
+                    const r = await fetch('/api/user', { method: 'POST' });
+                    const d = await r.json();
+                    if (d.user && d.user.avatar)
+                        document.getElementById('bot-avatar').style.backgroundImage = `url('${d.user.avatar}')`;
+                    break;
+                }
+            }
+        } catch(e) { alert('Error: ' + e.message); }
+    }
+
+    async function setGuild() {
+        const g = document.getElementById('guild').value.trim();
+        if (!g) { alert('Enter guild ID'); return; }
+        await fetch('/api/state', {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ guild_id: g })
+        });
+        await poll();
+    }
+
+    // ── Poll ──
+    async function poll() {
+        try {
+            const res = await fetch('/api/status');
+            state = await res.json();
+
+            const online = state.bot_online;
+            document.getElementById('bot-status').textContent  = online ? 'ONLINE ✓' : 'OFFLINE';
+            document.getElementById('bot-status').className    = 'status' + (online ? ' online' : '');
+
+            const gid = document.getElementById('guild').value.trim();
+            document.getElementById('guild-status').textContent = gid ? 'GUILD OK' : 'NO GUILD';
+            document.getElementById('guild-status').className   = 'status' + (gid ? ' online' : '');
+
+            document.getElementById('msgs').textContent     = state.total_messages_sent   || 0;
+            document.getElementById('members').textContent  = state.total_members_kicked  || 0;
+            document.getElementById('channels').textContent = state.total_channels_deleted|| 0;
+            document.getElementById('roles').textContent    = state.total_roles_stripped  || 0;
+
+            const el = document.getElementById('error-log');
+            if (state.error_log) { el.textContent = state.error_log; el.style.display = 'block'; }
+            else el.style.display = 'none';
+
+            const canRun = online && !!gid;
+            document.querySelectorAll('.cmd').forEach(b => b.disabled = !canRun);
+            ['btn-fuckit','btn-stop','btn-create-invite'].forEach(id => {
+                const b = document.getElementById(id);
+                if (b) b.disabled = !canRun;
+            });
+
+        } catch(e) {}
+    }
+
+    // ── Console ──
+    async function pollConsole() {
+        if (currentTab !== 'console') return;
+        try {
+            const res  = await fetch('/api/console');
+            const data = await res.json();
+            const logs = data.logs || [];
+            if (logs.length === lastConLen) return;
+            lastConLen = logs.length;
+            const box = document.getElementById('console-box');
+            box.innerHTML = logs.map(line => {
+                let cls = 'info';
+                if (line.includes('✓'))  cls = 'ok';
+                if (line.includes('✗') || line.toLowerCase().includes('error')) cls = 'err';
+                if (line.includes('⚡') || line.includes('💀') || line.includes('💣') || line.includes('🔨')) cls = 'warn';
+                return `<div class="console-line ${cls}">${esc(line)}</div>`;
+            }).join('');
+            if (autoscroll) box.scrollTop = box.scrollHeight;
+        } catch(e) {}
+    }
+
+    async function clearConsole() {
+        await fetch('/api/console/clear', { method: 'POST' });
+        document.getElementById('console-box').innerHTML = '<div class="console-line info">— Cleared —</div>';
+        lastConLen = 0;
+    }
+
+    function toggleAutoscroll() {
+        autoscroll = !autoscroll;
+        const b = document.getElementById('autoscroll-btn');
+        b.textContent = autoscroll ? 'Auto-scroll ON' : 'Auto-scroll OFF';
+        b.className   = autoscroll ? 'btn btn-green' : 'btn';
+    }
+
+    // ── FUCK IT modal ──
+    function openFuckIt() {
+        // Sync server name from config field
+        document.getElementById('modal-srv-name').value =
+            document.getElementById('srv-name').value || '[DESTROYED] BY ZICOO';
+        document.getElementById('fuckit-modal').classList.add('show');
+    }
+
+    function closeModal() {
+        document.getElementById('fuckit-modal').classList.remove('show');
+    }
+
+    // Close on overlay click
+    document.getElementById('fuckit-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+    async function confirmFuckIt() {
+        closeModal();
+        const srvName = document.getElementById('modal-srv-name').value.trim() || '[DESTROYED] BY ZICOO';
+        // Also update the main config field
+        document.getElementById('srv-name').value = srvName;
+        await runAction('fuck_it', srvName);
+    }
+
+    // ── Stop All ──
+    async function stopAll() {
+        await fetch('/api/execute', {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ action: 'stop' })
+        });
+    }
+
+    // ── Run ──
+    async function run(cmd) {
+        if (!state.bot_online) { alert('Bot offline'); return; }
+        await runAction(cmd, document.getElementById('srv-name').value);
+    }
+
+    async function runAction(cmd, srvName) {
+        const res = await fetch('/api/execute', {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({
+                action:       cmd,
+                channel_name: document.getElementById('ch-name').value,
+                server_name:  srvName || document.getElementById('srv-name').value,
+                role_name:    document.getElementById('role-name').value,
+                config: {
+                    channel_count: parseInt(document.getElementById('ch-count').value)  || 50,
+                    spam_count:    parseInt(document.getElementById('spam-count').value) || 200,
+                    spam_message:  document.getElementById('spam-msg').value,
+                    invite_link:   document.getElementById('invite').value,
+                    join_message:  document.getElementById('join-msg').value
+                }
+            })
+        });
+        const d = await res.json();
+        if (d.error) alert(d.error);
+    }
+
+    // ── Save config ──
+    async function saveConfig() {
+        await fetch('/api/config', {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({
+                channel_count: parseInt(document.getElementById('ch-count').value),
+                spam_count:    parseInt(document.getElementById('spam-count').value),
+                spam_message:  document.getElementById('spam-msg').value,
+                invite_link:   document.getElementById('invite').value,
+                join_message:  document.getElementById('join-msg').value
+            })
+        });
+        alert('✓ Saved');
+    }
+
+    // ── Bypass ──
+    function toggleBypass(key) {
+        bypassState[key] = !bypassState[key];
+        document.getElementById(`btn-bypass-${key}`).classList.toggle('active');
+        fetch('/api/bypass', {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ settings: bypassState })
+        });
+    }
+
+    // ── Info ──
+    async function loadInfo() {
+        const ob = document.getElementById('srv-overview-body');
+        const ml = document.getElementById('member-list');
+        const cl = document.getElementById('channel-list');
+        ob.innerHTML = ml.innerHTML = cl.innerHTML = '<span style="color:#666;font-size:12px;">Loading...</span>';
+        try {
+            const res = await fetch('/api/guild/info');
+            if (!res.ok) { const e = await res.json(); ob.innerHTML = `<span style="color:#f55;">${e.error}</span>`; return; }
+            const d = await res.json();
+            ownerIdG = d.owner.id;
+
+            ob.innerHTML = `
+                <div class="srv-name-big">${esc(d.name)}</div>
+                <div class="srv-id">ID: ${d.id}</div>
+                <div class="info-row"><span class="info-key">Members</span><span class="info-val">${d.member_count}</span></div>
+                <div class="info-row"><span class="info-key">Owner</span><span class="info-val">${esc(d.owner.name)} <span style="color:#555;font-weight:normal;">(${d.owner.id})</span></span></div>
+                <div class="info-row"><span class="info-key">Admins</span><span class="info-val">${d.admins.length}</span></div>
+                ${d.admins.map(a=>`<div class="info-row" style="padding-left:14px;"><span class="info-key" style="color:#ff5555;">▸</span><span class="info-val">${esc(a.name)}</span></div>`).join('')}
+            `;
+
+            allMembers = d.members;
+            renderMembers(d.members);
+
+            const ico = t => t==='text'?'#':t==='voice'?'🔊':t==='category'?'📁':'•';
+            cl.innerHTML = d.channels.map(ch=>`
+                <div class="ch-row">
+                    <span class="ch-type">${ico(ch.type)} ${ch.type}</span>
+                    <span style="flex:1;">${esc(ch.name)}</span>
+                    <span style="font-size:10px;color:#444;">${ch.id}</span>
+                </div>`).join('');
+        } catch(e) {
+            ob.innerHTML = `<span style="color:#f55;">Error: ${e.message}</span>`;
+        }
+    }
+
+    function renderMembers(members) {
+        document.getElementById('member-list').innerHTML = members.map(m => {
+            let tags = '';
+            if (String(m.id) === String(ownerIdG)) tags += '<span class="tag tag-owner">Owner</span>';
+            else if (m.admin) tags += '<span class="tag tag-admin">Admin</span>';
+            if (m.bot) tags += '<span class="tag tag-bot">Bot</span>';
+            return `<div class="member-row">${tags}<span>${esc(m.name)}</span><span style="font-size:10px;color:#444;margin-left:auto;">${m.id}</span></div>`;
+        }).join('');
+    }
+
+    function filterMembers() {
+        const q = document.getElementById('member-search').value.toLowerCase();
+        renderMembers(allMembers.filter(m => m.name.toLowerCase().includes(q) || m.id.includes(q)));
+    }
+
+    // ── Invite ──
+    async function createInvite() {
+        const r = document.getElementById('invite-result');
+        r.style.display = 'none';
+        try {
+            const res = await fetch('/api/guild/invite', {
+                method: 'POST', headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({
+                    channel_id: document.getElementById('inv-channel-id').value.trim() || null,
+                    max_age:    parseInt(document.getElementById('inv-max-age').value) || 86400,
+                    max_uses:   parseInt(document.getElementById('inv-max-uses').value) || 0
+                })
+            });
+            const data = await res.json();
+            r.style.display = 'block';
+            if (data.invite) r.innerHTML = `<a href="${data.invite}" target="_blank" style="color:#33ff64;">${data.invite}</a>`;
+            else { r.style.color='#f55'; r.textContent = data.error || 'Failed'; }
+        } catch(e) { r.style.display='block'; r.textContent='Error: '+e.message; }
+    }
+
+    // ── Helpers ──
+    function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    // ── Loops — single controlled intervals, lock prevents stack-up ──
+    let _polling = false;
+    async function safePoll() {
+        if (_polling) return;
+        _polling = true;
+        try { await poll(); } finally { _polling = false; }
+    }
+
+    let _conPolling = false;
+    async function safeConPoll() {
+        if (_conPolling) return;
+        _conPolling = true;
+        try { await pollConsole(); } finally { _conPolling = false; }
+    }
+
+    setInterval(safePoll, 2000);
+    setInterval(safeConPoll, 800);
+    safePoll();
+</script>
+</body>
+</html>
